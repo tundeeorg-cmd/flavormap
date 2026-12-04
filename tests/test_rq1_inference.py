@@ -435,3 +435,36 @@ def test_paper_audit_not_data_list_is_exact_and_reported() -> None:
                              pa.non_data_values(numbers_md))
     assert sorted(audit.non_data) == ["2568", "95%"]
     assert {t for _, t, _ in audit.untraced} == {"95", "777"}   # exact match only
+
+
+# ── make paper: paper/dh2027/build_pdf.py ──────────────────────────────────────────
+def _build_pdf():  # type: ignore[no-untyped-def]
+    import importlib.util
+    path = Path(__file__).resolve().parents[1] / "paper" / "dh2027" / "build_pdf.py"
+    spec = importlib.util.spec_from_file_location("build_pdf", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_build_pdf_marks_thai_runs_for_the_thai_font() -> None:
+    out = _build_pdf().inline('Q9: "อะไรที่คน ใส่?" and *pla ra*')
+    assert '<span lang="th">อะไรที่คน ใส่</span>' in out and "<em>pla ra</em>" in out
+
+
+def test_build_pdf_puts_figure_appendix_before_references(tmp_path: Path) -> None:
+    md = ("# T\n\nAuthor\n\n## 5. Results\n\nText.\n\n*Figure 1 (appendix). Cap.*\n\n"
+          "## References\n\nRef.\n")
+    doc = _build_pdf().to_html(md, figure=tmp_path / "f.png", fonts=tmp_path,
+                               submission=True)
+    assert doc.index("Appendix") < doc.index("References") and "DRAFT" not in doc
+    assert doc.count("Cap.") == 1 and 'class="byline"' in doc
+
+
+def test_build_pdf_draws_the_figure_under_an_explicit_appendix(tmp_path: Path) -> None:
+    md = "# T\n\nAuthor\n\n## Appendix\n\nFigure 1. Cap.\n\n## References\n\nRef.\n"
+    doc = _build_pdf().to_html(md, figure=tmp_path / "f.png", fonts=tmp_path,
+                               submission=True)
+    assert doc.count("<img") == 1 and doc.index("<img") < doc.index("Cap.")
+    assert doc.index("Cap.") < doc.index("References")

@@ -10,7 +10,7 @@ import pandas as pd
 
 from scripts.make_figure6 import commercial_filter
 from src.analyze.rq1_registers import Profile
-from src.viz.figure6 import build, drawn_registers, render, seriate
+from src.viz.figure6 import build, drawn_registers, render, render_paired, seriate
 
 
 def _p(register: str, unit: str, vector: dict[str, float], n: int = 5) -> Profile:
@@ -105,3 +105,35 @@ def test_caption_block_is_counts_only() -> None:
     assert b["ingredients_shown"] == 60 and b["weighting"] == "tfidf"
     assert all(isinstance(v, int) for r in b["recipes_per_unit"].values()  # type: ignore[union-attr]
                for v in r.values())
+
+
+def test_paired_layout_draws_one_column_per_region_and_register(tmp_path: Path) -> None:
+    """The paper layout (2026-11-22): ingredients as rows, regions in the fixed order with
+    official and commercial side by side, and values unchanged from `build`."""
+    heat = build([
+        _p("official", "North", {"ing_a": 1.0, "ing_b": 0.2}, n=3),
+        _p("commercial", "North", {"ing_a": 0.1}, n=4),
+        _p("official", "Central", {"ing_b": 0.9}, n=5),
+        _p("commercial", "Central", {"ing_a": 0.5, "ing_b": 0.5}, n=6),
+    ])
+    out = render_paired(heat, tmp_path / "f.png", row_label={"ing_a": "ก (a)"})
+    assert out.exists() and out.stat().st_size > 0
+    assert set(heat.provinces) == {"Central", "North"}   # build itself is untouched
+
+
+def test_paired_layout_refuses_an_empty_heatmap(tmp_path: Path) -> None:
+    import pytest
+    with pytest.raises(ValueError):
+        render_paired(build([]), tmp_path / "f.png", row_label={})
+
+
+def test_hd6_b_display_labels_change_figure_text_only() -> None:
+    """HD-6 (b): two named overrides, chili -> chilli, first letter capitalised; the
+    canonical id and the lexicon value passed in are not altered."""
+    from scripts.make_figure6 import display_gloss
+    assert display_gloss("ING_0050", "Parsley") == "Culantro (sawtooth coriander)"
+    assert display_gloss("ING_0029", "cilantro") == "Coriander (cilantro)"
+    assert display_gloss("ING_X", "chili") == "Chilli"
+    assert display_gloss("ING_X", "Ground chili") == "Ground chilli"
+    assert display_gloss("ING_X", "fish sauce") == "Fish sauce"
+    assert display_gloss("ING_X", "Sweet chilli sauce") == "Sweet chilli sauce"

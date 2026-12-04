@@ -25,15 +25,20 @@ sentence for the paper's caption; the figure itself carries no footer). No ingre
 names.
 
 Labels: provinces by English name; ingredients by the lexicon's English gloss where one
-exists, else the Thai name.
+exists, else the Thai name. At region level (the paper's Figure 1, layout 2026-11-22)
+ingredients are rows labelled Thai name + gloss, the top ``REGION_TOP_N`` (25) by
+variance, and ``fig6_values.csv`` beside the PNG
+holds every drawn cell's TF-IDF value for prose to cite.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from src.analyze.eligibility import caption
@@ -47,9 +52,12 @@ from src.analyze.rq1_registers import (
     profiles,
 )
 from src.config import FIGURES_DIR, PROVINCE_MIN_N
-from src.viz.figure6 import TOP_N, build, render
+from src.viz.figure6 import TOP_N, Heatmap, build, drawn_registers, render, render_paired
 
 OUT = FIGURES_DIR / "fig6_heatmap.png"
+# Researcher, 2026-11-23: the paper's Figure 1 (region level) shows the top 25 ingredients
+# by variance; the province figure keeps TOP_N.
+REGION_TOP_N = 25
 
 
 def commercial_filter(data: pd.DataFrame, threshold: int,
@@ -74,6 +82,55 @@ def labels(processed: Path = PROCESSED) -> tuple[dict[str, str], dict[str, str]]
     return province_label, ingredient_label
 
 
+# HD-6 (b), researcher, 2026-11-22: English display labels in the paper figure only. The
+# lexicon's name_en is untouched and is corrected after submission, before the January
+# 2027 release. Data, ids and mappings are unaffected.
+LABEL_OVERRIDE = {"ING_0029": "Coriander (cilantro)",
+                  "ING_0050": "Culantro (sawtooth coriander)"}
+
+
+def display_gloss(canonical_id: str, name_en: object) -> str:
+    """HD-6 (b) display rules: the two named overrides, every "chili" spelt "chilli",
+    first letter capitalised. Applied to figure labels, never written back."""
+    gloss = LABEL_OVERRIDE.get(canonical_id,
+                               name_en.strip() if isinstance(name_en, str) else "")
+    gloss = re.sub(r"\bchili\b", "chilli", gloss, flags=re.I)
+    return gloss[:1].upper() + gloss[1:]
+
+
+def thai_gloss_labels(processed: Path = PROCESSED) -> dict[str, str]:
+    """Row labels for the paper figure: Thai name, then the English gloss in brackets
+    (after `display_gloss`). A gloss that carries its own bracket keeps it as a comma
+    ("Young green chilli, prik num") so brackets never nest."""
+    lexicon = pd.read_parquet(processed / "canonical_ingredients.parquet")
+    out = {}
+    for cid, en, th in zip(lexicon["canonical_id"], lexicon["name_en"], lexicon["name_th"],
+                           strict=True):
+        gloss = display_gloss(cid, en)
+        gloss = gloss.replace(" (", ", ").replace(")", "")
+        out[cid] = f"{th} ({gloss})" if gloss else th
+    return out
+
+
+def write_values(heatmap: Heatmap, path: Path, processed: Path = PROCESSED) -> Path:
+    """Every drawn cell as one row (ingredient, register, unit, TF-IDF), rows in the
+    figure's order, so prose about Figure 1 can cite exact values."""
+    lexicon = pd.read_parquet(processed / "canonical_ingredients.parquet").set_index(
+        "canonical_id")
+    rows = []
+    for register in drawn_registers(heatmap):
+        for i, unit in enumerate(heatmap.provinces):
+            for j, cid in enumerate(heatmap.ingredients):
+                v = heatmap.values[register][i, j]
+                rows.append({"figure_row": j + 1, "canonical_id": cid,
+                             "name_th": lexicon.at[cid, "name_th"],
+                             "name_en": lexicon.at[cid, "name_en"], "register": register,
+                             "unit": unit,
+                             "tfidf": None if np.isnan(v) else round(float(v), 6)})
+    pd.DataFrame(rows).to_csv(path, index=False, encoding="utf-8")
+    return path
+
+
 def caption_block(counts: dict[str, pd.Series], unit: str, threshold: int,
                   n_ingredients: int, top_n: int, reviewed_only: bool) -> dict[str, object]:
     """Figure 6's caption numbers, counts only."""
@@ -95,7 +152,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--threshold", type=int, default=None,
                     help=f"commercial minimum per unit (default: province {PROVINCE_MIN_N}, "
                          "region 0)")
-    ap.add_argument("--top-n", type=int, default=TOP_N)
+    ap.add_argument("--top-n", type=int, default=None,
+                    help=f"ingredients by variance (default: region {REGION_TOP_N}, "
+                         f"province {TOP_N})")
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--processed", type=Path, default=PROCESSED)
     ap.add_argument("--reviewed-only", action="store_true",
@@ -110,6 +169,8 @@ def main(argv: list[str] | None = None) -> int:
     unit, column = args.unit, COLUMN[args.unit]
     threshold = args.threshold if args.threshold is not None else (
         PROVINCE_MIN_N if unit == "province" else 0)
+    if args.top_n is None:
+        args.top_n = REGION_TOP_N if unit == "region" else TOP_N
     data = commercial_filter(data, threshold, column)
     heatmap = build(profiles(data, unit, "tfidf"), top_n=args.top_n)
     counts = {r: data[data["register"] == r].dropna(subset=[column])
@@ -130,8 +191,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.reviewed_only:
         text += " Reviewed lexicon entries only."
     province_label, ingredient_label = labels(args.processed)
-    render(heatmap, args.out, province_label=province_label if unit == "province" else {},
-           ingredient_label=ingredient_label, unit_name=unit)
+    if unit == "region":
+        render_paired(heatmap, args.out, row_label=thai_gloss_labels(args.processed))
+        write_values(heatmap, args.out.with_name(args.out.stem.replace("_heatmap", "")
+                                                 + "_values.csv"), args.processed)
+    else:
+        render(heatmap, args.out, province_label=province_label,
+               ingredient_label=ingredient_label, unit_name=unit)
     block = caption_block(counts, unit, threshold, len(heatmap.ingredients), args.top_n,
                           args.reviewed_only)
     block["caption_note"] = text  # counts for the paper's caption; not drawn on the figure

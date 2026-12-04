@@ -140,6 +140,77 @@ def drawn_registers(heatmap: Heatmap) -> list[str]:
     return [r for r in REGISTERS if heatmap.n_recipes.get(r)]
 
 
+REGION_ORDER: tuple[str, ...] = ("Central", "North", "Northeast", "South")
+REGISTER_SHORT = {"official": "O", "commercial": "W", "domestic": "D"}
+
+
+def render_paired(
+    heatmap: Heatmap,
+    out: Path,
+    *,
+    row_label: dict[str, str],
+    column_order: Sequence[str] = REGION_ORDER,
+    width_in: float = 6.7,
+    height_in: float = 8.7,
+) -> Path:
+    """Region-level layout for the paper (2026-11-22, researcher): ingredients as rows in
+    the seriated order `build` gives, one column per (region, register) with registers
+    side by side inside each region, regions in `column_order`, recipe n under each
+    column. Same ingredients, order and values as `render`; only the layout differs.
+    Drawn at printed size (A4 text width), so every label is at least 8 pt on the page.
+    No internal title: the caption carries it."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    registers = drawn_registers(heatmap)
+    units = [u for u in column_order if u in heatmap.provinces]
+    columns = [(u, r) for u in units for r in registers]
+    if not columns or not heatmap.ingredients:
+        raise ValueError("nothing to draw")
+    unit_row = {u: i for i, u in enumerate(heatmap.provinces)}
+    grid = np.column_stack([heatmap.values[r][unit_row[u]] for u, r in columns])
+    n_i = len(heatmap.ingredients)
+    with plt.rc_context({"font.family": font_family(), "font.size": 8}):
+        fig = plt.figure(figsize=(width_in, height_in))
+        fig.patch.set_facecolor(SURFACE)
+        ax = fig.add_axes((0.40, 0.055, 0.44, 0.895))
+        cax = fig.add_axes((0.87, 0.30, 0.025, 0.40))
+        finite = grid[np.isfinite(grid)]
+        vmax = float(finite.max()) if finite.size else 1.0
+        image = ax.imshow(np.ma.masked_invalid(grid), cmap=CMAP, vmin=0, vmax=vmax or 1.0,
+                          aspect="auto", interpolation="nearest")
+        ax.set_yticks(range(n_i))
+        ax.set_yticklabels([row_label.get(k, k) for k in heatmap.ingredients],
+                           fontsize=8, color=RULE)
+        ax.set_xticks(range(len(columns)))
+        ax.set_xticklabels([f"n={heatmap.n_recipes.get(r, {}).get(u, 0)}"
+                            for u, r in columns], fontsize=8, color=RULE)
+        top = ax.secondary_xaxis("top")
+        top.set_xticks(range(len(columns)))
+        top.set_xticklabels([REGISTER_SHORT.get(r, r) for _, r in columns], fontsize=8,
+                            color=TITLE_INK)
+        top.tick_params(length=0)
+        k = len(registers)
+        for j, u in enumerate(units):
+            # Fixed offset above the axes in points, not rows, so the region names stay in
+            # place whatever the row count (at 60 rows this matches the old -2.6 rows).
+            ax.annotate(u, xy=(j * k + (k - 1) / 2, 1), xycoords=ax.get_xaxis_transform(),
+                        xytext=(0, 19.6), textcoords="offset points", ha="center",
+                        va="bottom", fontsize=8.5, fontweight="bold", color=TITLE_INK,
+                        annotation_clip=False)
+            if j:
+                ax.axvline(j * k - 0.5, color=SURFACE, linewidth=3)
+        ax.tick_params(length=0)
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+        for spine in top.spines.values():
+            spine.set_visible(False)
+        bar = fig.colorbar(image, cax=cax)
+        bar.set_label("TF-IDF weight", fontsize=8)
+        bar.ax.tick_params(labelsize=8)
+        fig.savefig(out, dpi=300, facecolor=SURFACE)
+        plt.close(fig)
+    return out
+
+
 def render(
     heatmap: Heatmap,
     out: Path,

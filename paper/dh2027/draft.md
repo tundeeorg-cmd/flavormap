@@ -1,57 +1,46 @@
-<!--
-PROVENANCE: first full draft written by Claude (claude.ai chat), 6 Nov 2026, from the
-researcher's outline (OUTLINE.md v0.2), decisions (docs/decisions.md), numbers
-(paper/dh2027/numbers.md) and T1.21 observations (docs/notebook.md). Every number below
-must match numbers.md; run `make paper-audit`. The researcher revises before submission.
-Section 1's origin story is deliberately left blank: it must come from cooking the dish
-(T1.9), not from memory or from a draft.
--->
-
 # The State's Dish, the Web's Recipe, the Home Kitchen: How Far Apart Are Thailand's Records of Regional Food?
 
 Jenissa Vichiansin — International School Bangkok · github.com/tundeeorg-cmd/flavormap
 
 ## 1. The kitchen
 
-[ORIGIN STORY — to be written by the author after cooking the dish with the family member (TIMELINE T1.9). First sentence starts with cooking; method enters no earlier than sentence three. Include what contradicted the remembered version. Do not draft this from memory. ~80 words.]
+My grandmother and I made *som tam pla ra*. We shredded the papaya by knife into thick, uneven strands, unlike photos online. We used pure coconut sugar, sour *makhuea priao* instead of cherry tomatoes, and no peanuts or MSG. I remembered it as intense; it was rich but paler, the *pla ra* gentle. Each difference was a choice.
 
-The version cooked at home is not the version the government lists, nor the one a recipe site publishes. Thailand's Department of Cultural Promotion [TBD: Department of Cultural Promotion source citation] names three dishes for each of the country's 77 provinces; recipe portals publish thousands more; home cooks make what season, cost and habit allow. Which of these is "Thai regional food"? This paper treats the question as empirical: when the same cuisine is recorded by three actors with three different motives, how far apart are the records, and is the difference larger than chance? This short paper reports the first side of that triangle, the state and the web; interviews with home cooks in Nakhon Ratchasima and Buri Ram, scheduled for November–December 2026, will complete it.
+If the same regional dish is looked up in a government list, on a recipe website and in a home kitchen, will the three records agree? Thailand keeps all three. The Department of Cultural Promotion (DCP) asks every province to nominate local dishes for its "Thailand Best Local Food: The Lost Taste" programme; recipe portals publish thousands of recipes; and home cooks make what season, cost and habit allow. Each record answers to a different pressure, yet each is called "Thai regional food". This paper reports the first comparison, state against web; interviews with home cooks in Nakhon Ratchasima and Buri Ram (November–December 2026) will complete the triangle.
 
 ## 2. Background and gap
 
-Computational gastronomy represents recipes as sets of ingredients, an approach established by flavour-network studies (Ahn et al. 2011). Critical dataset studies argue that every corpus carries the choices of whoever assembled it (Gebru et al. 2021), and heritage studies describe state curation as an "authorised" discourse (Smith 2006). These literatures rarely meet in food data.
+Thai food studies have long shown that "Thai cuisine" is curated. Van Esterik (2008; 2018) describes a standardised national cuisine built on royal and central styles, which absorbed northern and northeastern specialties while bypassing much regional diversity. State programmes such as Global Thai then packaged that cuisine for export (Sunanta 2005). Heritage studies call such state curation an "authorised" discourse (Smith 2006), and dataset studies show that every corpus carries its assembler's choices (Gebru et al. 2021). Computational gastronomy models recipes as ingredient sets (Ahn et al. 2011), and DH projects model historical recipe collections (Artese and Gagliardi 2024); however, neither often asks who produced the corpus.
 
-Three gaps follow. First, no study compares state-curated, commercial and domestic records of the same cuisine for the same places. Second, computational food research treats the ingredient list as the recipe, but no study has checked whether such lists still describe a dish that can be cooked. Third, standard distinctiveness measures such as log-odds (Monroe, Colaresi and Quinn 2008) and Zeta (Burrows 2007) register what a corpus contains, so a region's refusals, the ingredients it would never use, are invisible to them. [TBD: 2–3 Thai food-studies sources.]
+This leaves three gaps. First, I know of no study that compares state, commercial and home records of the same cuisine for the same places. Second, none checks whether ingredient lists still describe a dish that can be cooked. Third, standard distinctiveness measures, log-odds (Monroe, Colaresi and Quinn 2008) and Zeta (Burrows 2007), count only what a corpus contains, so a region's refusals, the ingredients it would never use, stay invisible. FlavorMap addresses all three; this paper reports the first.
 
 ## 3. Data: three registers
 
-I treat each source as a *register*: a record of the same cuisine produced under a particular selection pressure (Table 1). None is ground truth; the comparison between them is the instrument.
+I treat each source as a register: a record of one cuisine shaped by a particular selection pressure (Table 1). None is ground truth; the comparison between them is the instrument.
 
-The **official** register is the Department of Cultural Promotion's local-food programme (`food.culture.go.th`, programme year 2568; [TBD: Department of Cultural Promotion source citation]): 231 submission forms, three dishes per province. I loaded 203 recipes from 74 provinces; 144 have between 3 and 25 mapped ingredients and enter the analysis. The **commercial** register is two Thai recipe portals, Kapook (1,360 recipes) and MThai (193); a third portal is excluded pending the publisher's permission. Web recipes rarely say where a dish comes from: only 86 carry a region claim in their title, category, tags or hand-confirmed body text, and 83 of these enter the analysis. The **domestic** register is a planned set of twelve interviews with home cooks in Nakhon Ratchasima and Buri Ram; none had been completed at submission. Code is available at github.com/tundeeorg-cmd/flavormap (Vichiansin 2026); the dataset will be released as OpenFlavorTH.
+The official register is the DCP programme (food.culture.go.th, programme year 2568). Provincial cultural councils nominate dishes, and a central committee selects them, deliberately favouring traditional dishes at risk of being forgotten over famous ones (Bangkok Post 2023). From 231 submission forms, three per province, I loaded 203 recipes from 74 provinces (the rest lacked a readable province or were image-only scans); 144 have between 3 and 25 mapped ingredients and enter the analysis. The commercial register is two Thai recipe portals, Kapook (1,360 recipes) and MThai (193). Only 86 web recipes carry a region claim in their metadata or hand-confirmed text; 83 enter the analysis. The domestic register is twelve planned home-cook interviews.
 
-Informants' names, addresses and telephone numbers in the official forms are stripped at parse time, before any database write, and a database-wide test enforces this. Only ingredient lists are stored, never recipe prose; every site's terms are audited and dated; interviews use a Thai consent form with a parent present. Two Thai PDF extraction traps, a vowel that silently drops out and checkboxes drawn in a symbol font, are handled with dedicated tests.
+Informants' names and contact details are removed before any database write, and a test enforces this. Only ingredient lists are stored, site terms are audited, and interviews use a Thai-language consent form with a parent present.
 
-**Table 1.** Three registers (counts at submission).
+**Table 1. Three registers (counts at submission).**
 
 | Register | Source | Recipes analysed | Selection pressure |
 |---|---|---|---|
-| Official | DCP local-food forms, 2568 | 144 (of 203 loaded; 74 provinces) | Cultural policy, provincial representation |
+| Official | DCP local-food forms, 2568 | 144 (of 203 loaded; 74 provinces) | Cultural policy; preservation of endangered dishes; three per province |
 | Commercial | Kapook, MThai | 83 region-labelled (of 1,553) | Web publishing, readership, ingredient availability |
 | Domestic | Interviews, Nakhon Ratchasima and Buri Ram | 0 (12 planned) | Season, cost, habit, what grows nearby |
 
 ## 4. Method
 
-Ingredients are normalised to a controlled Thai vocabulary of 492 entries, built from 5,864 logged mapping decisions and covering 81.4% of ingredient mentions in the two registers analysed. Every granularity rule is documented with its reasoning.
+Ingredients are normalised in Thai, not through English glosses, to a controlled vocabulary of 492 entries. It was built from 5,864 logged mapping decisions and covers 81.4% of ingredient mentions in the two registers analysed.
 
-Because web recipes so rarely name a province, the unit is the region: Central, North, Northeast and South. For each region and register I build a TF-IDF-weighted ingredient vector and measure the cosine distance between the official and commercial vectors. To ask whether a distance is larger than chance, I pool each region's recipes and reassign the official and commercial labels 9,999 times, report the share of shuffles at least as distant, and adjust across the four regions with Holm's method (Holm 1979). My outline had planned a different null, shuffling region labels; I switched after trial runs because the register shuffle tests RQ1 directly, and I report the planned test as secondary. Each distance carries a 95% bias-corrected bootstrap interval (Efron and Tibshirani 1993; 9,999 resamples). Robustness checks repeat the analysis with prevalence weighting and for each site separately; cells with fewer than five web recipes are flagged. These preliminary RQ1 analyses were run before my predictions were pre-registered, so they are exploratory; the confirmatory analyses will be run only after pre-registration.
-
-Later stages test whether regional identity lies in what cooks refuse as much as what they use (interview question 9: "อะไรที่คนจังหวัดอื่นใส่ในจานนี้ แต่บ้านเราไม่มีวันใส่?"), which dishes no record lists, whether dishes can be cooked from ingredient lists alone, and whether state-endangered dishes survive online.
+Because web recipes rarely name a province, the unit of analysis is the region. For each region and register, I build an ingredient vector weighted by TF-IDF, which favours distinctive over merely common ingredients. I then measure the cosine distance between the official and commercial vectors, where 0 means identical ingredient profiles and 1 means no shared ingredients. To test whether a distance is larger than chance, I pool each region's recipes, reassign the official and commercial labels 9,999 times, report the share of shuffles at least as distant, and adjust across the four regions with Holm's method (Holm 1979). A region-label shuffle, planned first, is reported as a secondary test. Each distance carries a 95% bias-corrected bootstrap interval (9,999 resamples). Robustness checks repeat the analysis with prevalence weighting and for each site separately. These analyses preceded pre-registration and are therefore exploratory.
 
 ## 5. Preliminary results
 
-The state and web records differ beyond chance in all four regions (Holm-adjusted p = 0.0004–0.0198; Table 2). The gap is general rather than regional: under the secondary test, no region's gap is larger than the others' (0 of 4).
+Three findings stand out. First, the web barely records regional origin: only 86 of 1,553 recipes claim a region. This matters because, on these portals, someone looking up a regional dish will mostly find recipes that never say where the dish comes from. Second, where it does, state and web records differ beyond chance in all four regions (Holm-adjusted p = 0.0004–0.0198; Table 2). Third, the gap is general rather than regional: under the secondary test, no region's gap exceeds the others' (0 of 4).
 
-**Table 2.** Official↔commercial cosine distance (TF-IDF, pooled sites).
+**Table 2. Official–commercial cosine distance (TF-IDF, pooled sites).**
 
 | Region | n official / web | Distance | 95% CI | p (register shuffle, Holm) |
 |---|---|---|---|---|
@@ -60,46 +49,48 @@ The state and web records differ beyond chance in all four regions (Holm-adjuste
 | Central | 49 / 18 | 0.568 | 0.453–0.592 | 0.0021 |
 | North | 33 / 12 | 0.649 | 0.541–0.649* | 0.0198 |
 
-\*Observed distance lies just outside its bias-corrected interval; cosine distances between small resampled groups are biased upward.
+*Observed distance lies just outside its bias-corrected interval; small resampled groups bias cosine distance upward.
 
-Distances range from 0.430 in the Northeast to 0.649 in the North, in the same order under prevalence weighting. I do not read this ranking as regional disagreement: the region with the most web recipes (35) is closest and the one with the fewest (12) farthest, and small samples inflate cosine distance. Central's result rests on a single collection: 13 of its 18 web recipes come from one portal's Chai Nat tag, and without them the difference is no longer significant (p = 0.193, n = 5). Taken site by site, Kapook alone differs from the state record in the Northeast and the South, and MThai alone only in Central. The pooled result therefore needs both sites. Figure 1 shows the underlying ingredient profiles.
+However, I do not read this ranking as regional disagreement. The region with the most web recipes (35) is closest and the one with the fewest (12) is farthest. This means that the North's distance may partly reflect its small sample, since small samples inflate cosine distance. Central's result also rests on a single collection: 13 of its 18 web recipes come from one portal's Chai Nat tag, and without them the difference is no longer significant (p = 0.193, n = 5). Neither portal alone differs from the state record in all four regions, so the pooled result needs both sites. In the Northeast, both records share shallots and culantro; web recipes add ground chilli, fish sauce and toasted rice powder, state recipes lemongrass and salt (Figure 1).
 
-*Figure 1 (appendix). Region × ingredient TF-IDF heatmap, the 60 most variable ingredients, both axes ordered by clustering, faceted by register (official n = 49, 33, 34, 28; web n = 18, 12, 35, 18 for Central, North, Northeast and South).*
+## 6. Creativity under constraint
 
-## 6. Creativity: cooking as a research method
-
-Recipes are creative practice, and pipelines flatten them into lists. Cooking from the normalised data is a way of testing a dataset that only someone who cooks can perform: the cook notices what the list has lost, from quantities and order to technique. Home cooks' substitutions and refusals are creative acts that neither the state's list nor the web records.
+Recipes are creativity under constraint: the state selects to preserve, portals to attract readers, and home cooks to fit season and budget. However, data pipelines flatten all three into ingredient lists, so FlavorMap uses cooking itself as a research method. In eight planned cook-alongs, I cook from the normalised lists alone and record what each list loses, such as quantities, order and technique. This tests the dataset against the practice it claims to describe. The interviews also treat refusal as authorship. Question 9 asks: "What do people from other provinces put in this dish that our home would never put in?" (อะไรที่คนจังหวัดอื่นใส่ในจานนี้ แต่บ้านเราไม่มีวันใส่?). The answers will give each region a list of absences, like the peanuts and MSG my grandmother leaves out (§1), that ingredient counts cannot see. This will test whether regional identity lies in what cooks refuse as much as in what they use.
 
 ## 7. Limitations and next steps
 
-Each province contributes only three official dishes, so intervals are wide; they are reported, not hidden. The commercial register comes from two portals, and its regional labels are scarce. Fieldwork covers two neighbouring Isaan provinces, and endangerment levels are self-reported by submitters. Next, I will complete the interviews (December 2026), release the lexicon and recipe data openly (January 2027), and finish the full paper by March 2027.
+Three official dishes per province make intervals wide, and web regional labels are scarce and come from two portals. Because each register selects its own dishes, and the state deliberately selects endangered ones, distance reflects which dishes are recorded as well as how; separating the two is a task for the full paper. Next come the interviews (December 2026), an open lexicon release (January 2027) and the full paper (March 2027).
 
 ## AI-use disclosure
 
-I used Claude Code (Anthropic) to build the data pipeline and to debug Thai text extraction. Claude (Anthropic) also drafted lexicon entries, which I reviewed and confirmed, and wrote a first draft of this paper's text from my outline, decisions and results, which I then revised. [AUTHOR: state exactly what you rewrote.] Every analytical decision, including vocabulary granularity, labelling rules, thresholds and the choice of statistical test, is mine and is documented with its reasoning in `docs/decisions.md`, including which decisions followed an AI recommendation.
+Claude Code (Anthropic) helped build the data pipeline and Thai text extraction and drafted lexicon entries, which I reviewed. Claude drafted this text from my outline, decisions and results, condensed my cooking notes for §1, suggested the Thai food-studies sources, and revised the wording to match my own writing style, using my earlier lab reports as samples. I revised the text, checked every number against the results files, and made every analytical decision; each is logged with its reasoning in docs/decisions.md.
+
+## Appendix
+
+Figure 1. TF-IDF weights of the 25 most variable ingredients. Columns pair official (O) and web (W) records per region, n below; darker means more distinctive.
 
 ## References
 
 Ahn, Y.-Y., Ahnert, S. E., Bagrow, J. P., and Barabási, A.-L. (2011). Flavor network and the principles of food pairing. *Scientific Reports* 1, 196.
 
+Artese, M. T., and Gagliardi, I. (2024). A comparative analysis of historical culinary recipes using topic modeling and data visualization. *Digital Presentation and Preservation of Cultural and Scientific Heritage* 14. https://doi.org/10.55630/dipp.2024.14.15
+
+Bangkok Post (2023). Govt official defends local food project. https://www.bangkokpost.com/thailand/general/2644878/govt-official-defends-local-food-project (accessed 21 November 2026).
+
 Burrows, J. (2007). All the way through: testing for authorship in different frequency strata. *Literary and Linguistic Computing* 22(1), 27–47.
 
-Efron, B., and Tibshirani, R. J. (1993). *An Introduction to the Bootstrap*. New York: Chapman & Hall.
+Department of Cultural Promotion (2025). [Thailand Best Local Food: The Lost Taste — provincial local-food submission forms, programme year 2568]. https://food.culture.go.th (accessed 16 August 2026).
 
 Gebru, T., Morgenstern, J., Vecchione, B., Vaughan, J. W., Wallach, H., Daumé III, H., and Crawford, K. (2021). Datasheets for datasets. *Communications of the ACM* 64(12), 86–92.
 
 Holm, S. (1979). A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics* 6(2), 65–70.
 
-Kapook. *Kapook Cooking* (recipe portal). https://cooking.kapook.com, accessed 23 August 2026.
-
 Monroe, B. L., Colaresi, M. P., and Quinn, K. M. (2008). Fightin' words: lexical feature selection and evaluation for identifying the content of political conflict. *Political Analysis* 16(4), 372–403.
-
-MThai. *MThai Food* (recipe portal). https://mthai.com, accessed 6 October 2026.
 
 Smith, L. (2006). *Uses of Heritage*. London: Routledge.
 
-[TBD: 2–3 Thai food-studies sources.]
+Sunanta, S. (2005). The globalization of Thai cuisine. Paper presented at the Canadian Council for Southeast Asian Studies Conference, York University, Toronto, 14–16 October.
 
-[TBD: Department of Cultural Promotion source citation.]
+Van Esterik, P. (2008). *Food Culture in Southeast Asia*. Westport, CT: Greenwood Press.
 
-Vichiansin, J. (2026). *FlavorMap* [source code]. GitHub. https://github.com/tundeeorg-cmd/flavormap, accessed 13 November 2026.
+Van Esterik, P. (2018). Culinary colonialism and Thai cuisine: the taste of crypto-colonial power. *Dublin Gastronomy Symposium 2018 – Food and Power*. Dublin: Technological University Dublin.

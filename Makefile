@@ -1,4 +1,4 @@
-.PHONY: release-dry freeze parse-state load-state dedup-state acquisition-sheet acquisition paper-audit labels-body lexicon-groups lexicon-apply rq1 setup db-up db-down db-reset db-dump parquet scrape scrape-dcp scrape-kapook ingest cook-along lexicon lexicon-coverage interviews backup dcp-manual parse-mthai load-mthai labels status status-snapshot clean analyze vision figures api web export test all verify
+.PHONY: release-dry freeze parse-state load-state dedup-state acquisition-sheet acquisition paper-audit paper labels-body lexicon-groups lexicon-apply rq1 setup db-up db-down db-reset db-dump parquet scrape scrape-dcp scrape-kapook ingest cook-along lexicon lexicon-coverage interviews backup dcp-manual parse-mthai load-mthai labels status status-snapshot clean analyze vision figures api web export test all verify
 
 setup: db-up
 	uv sync
@@ -156,6 +156,11 @@ release-dry:
 
 paper-audit:
 	uv run python -m scripts.paper_audit $(if $(DRAFT),--draft $(DRAFT),) $(if $(WRITE),--write,)
+
+# DH2027 PDF from paper/dh2027/draft.md, Thai set in the bundled Sarabun (OFL). SUBMISSION=1
+# drops the draft banner and writes DH2027_submission.pdf instead of DH2027_draft_v2.pdf.
+paper:
+	uv run python paper/dh2027/build_pdf.py $(if $(SUBMISSION),--submission,)
 
 rq1: parquet
 	uv run python -m scripts.run_rq1 $(if $(REVIEWED),--reviewed-only,)

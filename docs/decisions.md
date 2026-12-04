@@ -2455,6 +2455,13 @@ the retire feature is not built.
 - **Reasoning** (researcher's, chosen from options worded by Claude Code): too close to
   the 20 Nov deadline to change a result, and I want interview data before setting a
   chilli rule.
+- **Figure labels — DECIDED 2026-11-22** (researcher's words): "HD-6 (b): figure-only
+  English label overrides for DH2027; lexicon name_en to be corrected after submission,
+  before the January 2027 release." Implemented in `scripts/make_figure6.py`
+  (`LABEL_OVERRIDE`, `display_gloss`): ING_0029 → "Coriander (cilantro)", ING_0050 →
+  "Culantro (sawtooth coriander)", every "chili" spelt "chilli", first letter
+  capitalised. Options presented: (a) edit name_en in the lexicon, (b) figure-only
+  override, (c) no change.
 
 **Status: OPEN (chilli entries).** Chilli entries reviewed 13 Nov: HD-6 cultivar rule
 applied inconsistently (ING_0091 vs ING_0022; ING_0312, ING_0313 kept separate), chilli
@@ -2650,6 +2657,30 @@ reasoning; severity left for the researcher).
 **Built [CC], 2026-11-06:** `run_rq1` writes `obs_outside_ci` and prints "observed
 outside CI", so the footnote's cells come from the script. At d768723 it marks the same 3
 cells.
+
+---
+
+## DH2027 paper — matched-dish comparison and Figure 1 size (2026-11-23)
+
+**Matched-dish comparison deferred — DECIDED 2026-11-23** (researcher's words):
+"Matched-dish comparison deferred: exact-name overlap is 0 because of web taglines and PDF
+extraction errors; fuzzy matching rules to be decided for the full paper."
+- **Evidence:** exact match of `recipes.name_th` (NFC, all whitespace removed) between the
+  144 official and 83 commercial recipes in RQ1's analysed sets: 0 within each of the four
+  regions, 0 across regions (read-only check on `data/processed/*.parquet`, 2026-11-23).
+- **Options presented:** (a) accept 0 and reword §7, (b) match after stripping taglines,
+  (c) keep the §7 sentence as a plan. Chosen: (a). §7 now reads "separating the two is a
+  task for the full paper."
+
+**Figure 1 shows the top 25 ingredients — DECIDED 2026-11-23** (researcher). Same
+variance-based selection, top 25 instead of 60; caption updated to "the 25 most variable
+ingredients".
+- **Options presented:** top 20 or top 25 (both subsets of the 60; all seven ingredients
+  named in §5's Northeast sentence appear in both). Chosen: 25, which keeps fermented
+  fish sauce and MSG.
+- **Built [CC]:** `scripts/make_figure6.py` `REGION_TOP_N = 25` (region default; the
+  province figure keeps `TOP_N` = 60). `render_paired` now places the region names a fixed
+  19.6 pt above the axes instead of 2.6 rows, which put them off the page at 25 rows.
 
 ---
 
