@@ -111,7 +111,7 @@ then, and the project's progress shows up in git history.
 
 ## Author
 
-**Jenissa Vichiansin**  
+**Ms Jenissa Vichiansin**  
 International School Bangkok
 
 ---

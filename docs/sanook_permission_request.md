@@ -84,7 +84,6 @@ published, and nothing will be unless the answer is yes.
 
 Jenissa Vichiansin
 นักเรียนชั้นมัธยมศึกษาปีที่ ๔ · โรงเรียนนานาชาติ ISB กรุงเทพมหานคร
-อีเมล: tundee.org@gmail.com
 โครงงาน: `github.com/tundeeorg-cmd/flavormap`
 
 *ผู้ปกครอง / อาจารย์ที่ปรึกษา:* [ชื่อ] — [อีเมล]
@@ -130,6 +129,6 @@ I am happy to answer any questions.
 Respectfully,
 
 Jenissa Vichiansin · Grade 10, International School Bangkok
-tundee.org@gmail.com · `github.com/tundeeorg-cmd/flavormap`
+`github.com/tundeeorg-cmd/flavormap`
 
 *Parent / supervising teacher:* [name] — [email]

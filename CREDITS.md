@@ -8,7 +8,7 @@ Reproduced in the paper's acknowledgements.
 
 | Who | Contribution |
 |---|---|
-| **Jenissa Vichiansin** | All scraping, cleaning, lexicon construction, analysis, modelling, fieldwork, transcription, cooking, and every build-log post; revision of the paper drafts. 302 of the 492 lexicon entries were drafted by Claude Code at her request and reviewed and confirmed by her. First author |
+| **Ms Jenissa Vichiansin** (International School Bangkok) | All scraping, cleaning, lexicon construction, analysis, modelling, fieldwork, transcription, cooking, and every build-log post; revision of the paper drafts. 302 of the 492 lexicon entries were drafted by Claude Code at her request and reviewed and confirmed by her. First author |
 | **Advisor** | *(to be named)* — bounded role, hours stated. Co-author only for substantive contribution to design or analysis; review and advice is an acknowledgement, not authorship |
 | **Sister** | *(to be named)* — visual identity, result-card design, map interface, Line distribution, photography |
 | **Parents** | Chaperoned every interview, transported, made two introductions. Did not conduct interviews, analyse data, or write |

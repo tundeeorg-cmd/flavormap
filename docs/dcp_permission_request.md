@@ -92,7 +92,6 @@ appendix, not for sending. When a reply arrives, record it as a dated row in
 
 Jenissa Vichiansin
 นักเรียนชั้นมัธยมศึกษาปีที่ ๕ · โรงเรียนนานาชาติ ISB กรุงเทพมหานคร
-อีเมล: tundee.org@gmail.com
 โครงงาน: `github.com/tundeeorg-cmd/flavormap`
 
 *ผู้ปกครอง / อาจารย์ที่ปรึกษา:* [ชื่อ] — [อีเมล]
@@ -149,6 +148,6 @@ prefer I not use this material, I will stop immediately.
 Respectfully,
 
 Jenissa Vichiansin · Grade 11, International School Bangkok
-tundee.org@gmail.com · `github.com/tundeeorg-cmd/flavormap`
+`github.com/tundeeorg-cmd/flavormap`
 
 *Parent / supervising teacher:* [name] — [email]
